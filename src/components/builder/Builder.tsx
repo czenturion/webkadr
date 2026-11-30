@@ -2,8 +2,17 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { htmlLang, type Locale, numberFormat } from "@/i18n/locales";
+import { htmlLang, type Locale } from "@/i18n/locales";
+import {
+  activeCurrency,
+  type Currency,
+  currencies,
+  formatMoney,
+  localeCurrency,
+  type Price,
+} from "@/preferences/currency";
 import { buttonPrimary } from "../button";
+import { ByCurrency, PriceTag } from "../Money";
 import { container, sectionLead, sectionTitle } from "../section";
 import {
   groups,
@@ -75,20 +84,24 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
     return () => observer.disconnect();
   }, []);
 
-  const number = numberFormat(locale);
-  const money = (value: number) => `${number.format(value)} ₸`;
-  const from = (value: number) => fill(texts.from, { n: number.format(value) });
+  const money = (currency: Currency, value: number) =>
+    formatMoney(locale, currency, value);
+  const from = (currency: Currency, value: number) =>
+    fill(texts.from, { p: money(currency, value) });
 
   const picked = items.filter((item) => selected.has(item.id));
-  let once = 0;
-  let yearly = 0;
-  let monthly = 0;
-  for (const item of picked) {
-    monthly += item.monthly ?? 0;
-    if (item.price === null) continue;
-    if (item.yearly) yearly += item.price;
-    else once += item.price * quantities[item.id];
-  }
+  const once: Price = { rub: 0, kzt: 0, usd: 0 };
+  const yearly: Price = { ...once };
+  const monthly: Price = { ...once };
+  for (const item of picked)
+    for (const currency of currencies) {
+      if (item.monthly) monthly[currency] += item.monthly[currency];
+      if (item.price === null) continue;
+      if (item.yearly) yearly[currency] += item.price[currency];
+      else once[currency] += item.price[currency] * quantities[item.id];
+    }
+  const hasYearly = picked.some((item) => item.yearly);
+  const hasMonthly = picked.some((item) => item.monthly);
   const onRequest = picked.some((item) => item.price === null);
   const contact = formatContact(channel, contacts[channel]);
   const rules = channels[channel];
@@ -118,21 +131,27 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
     texts.items[item.id].name +
     (item.quantity ? ` × ${quantities[item.id]}` : "");
 
-  const linePrice = (item: Item) => {
+  const linePrice = (item: Item, currency: Currency) => {
     if (item.price === null) return texts.units.request;
-    if (item.yearly) return `${money(item.price)} ${texts.units.year}`;
-    return money(item.price * quantities[item.id]);
+    const value = item.price[currency];
+    if (item.yearly) return `${money(currency, value)} ${texts.units.year}`;
+    return money(currency, value * quantities[item.id]);
   };
 
-  const message = () => {
-    let total = fill(texts.message.total, { p: from(once) });
-    if (yearly) total += ` ${fill(texts.message.yearly, { p: money(yearly) })}`;
-    if (monthly)
-      total += ` ${fill(texts.message.monthly, { p: money(monthly) })}`;
+  const message = (currency: Currency) => {
+    let total = fill(texts.message.total, {
+      p: from(currency, once[currency]),
+    });
+    if (hasYearly)
+      total += ` ${fill(texts.message.yearly, { p: money(currency, yearly[currency]) })}`;
+    if (hasMonthly)
+      total += ` ${fill(texts.message.monthly, { p: money(currency, monthly[currency]) })}`;
 
     return [
       texts.message.hello,
-      ...picked.map((item) => `- ${lineName(item)}: ${linePrice(item)}`),
+      ...picked.map(
+        (item) => `- ${lineName(item)}: ${linePrice(item, currency)}`,
+      ),
       total,
       fill(texts.message.contact, { c: contact }),
     ].join("\n");
@@ -167,7 +186,7 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
       return;
     }
 
-    const text = message();
+    const text = message(activeCurrency(localeCurrency[locale]));
     if (!hasEndpoint) {
       setStatus(
         copyAndOpenChat(text) === "copied" ? texts.sent : texts.copyFail,
@@ -219,6 +238,7 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
                     .map((item) => {
                       const inputId = `builder-item-${item.id}`;
                       const { name, desc } = texts.items[item.id];
+                      const { price, monthly: perMonth } = item;
 
                       return (
                         <li
@@ -300,19 +320,29 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
                           <p
                             className={`row-start-2 text-right text-foreground-2 tabular-nums sm:col-span-1 sm:col-start-4 sm:row-start-1 ${item.quantity ? "col-start-3" : "col-span-2 col-start-2"}`}
                           >
-                            {item.price === null
-                              ? texts.units.request
-                              : from(item.price)}
+                            {price === null ? (
+                              texts.units.request
+                            ) : (
+                              <ByCurrency
+                                render={(currency) =>
+                                  from(currency, price[currency])
+                                }
+                              />
+                            )}
                             {item.unit && item.unit !== "request" && (
                               <span className="block text-sm text-muted">
                                 {texts.units[item.unit]}
                               </span>
                             )}
-                            {item.monthly && (
+                            {perMonth && (
                               <span className="block text-sm text-muted">
-                                {fill(texts.plusMonthly, {
-                                  p: money(item.monthly),
-                                })}
+                                <ByCurrency
+                                  render={(currency) =>
+                                    fill(texts.plusMonthly, {
+                                      p: money(currency, perMonth[currency]),
+                                    })
+                                  }
+                                />
                               </span>
                             )}
                           </p>
@@ -349,7 +379,13 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
                     <span
                       className={`text-right text-foreground-2 tabular-nums ${item.price === null ? "" : "shrink-0 whitespace-nowrap"}`}
                     >
-                      {linePrice(item)}
+                      {item.price === null ? (
+                        texts.units.request
+                      ) : (
+                        <ByCurrency
+                          render={(currency) => linePrice(item, currency)}
+                        />
+                      )}
                     </span>
                   </li>
                 ))
@@ -361,21 +397,32 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
             <div className="grid gap-2">
               <div className="grid gap-1 pt-2">
                 <p className="text-sm text-muted">{texts.totalFrom}</p>
-                <p className="flex flex-wrap items-baseline gap-2 tabular-nums">
-                  <span className="text-[clamp(2.5rem,2.6vw+1.5rem,3.5rem)] leading-[0.95] font-light tracking-[-0.03em] whitespace-nowrap font-stretch-expanded">
-                    {number.format(once)}
-                  </span>
-                  <span className="text-[1.5625rem] text-foreground-2">₸</span>
-                </p>
+                <PriceTag
+                  locale={locale}
+                  price={once}
+                  size="text-[clamp(2.5rem,2.6vw+1.5rem,3.5rem)]"
+                />
               </div>
-              {yearly > 0 && (
+              {hasYearly && (
                 <p className="text-sm text-foreground-2">
-                  {fill(texts.yearly, { p: money(yearly) })}
+                  <ByCurrency
+                    render={(currency) =>
+                      fill(texts.yearly, {
+                        p: money(currency, yearly[currency]),
+                      })
+                    }
+                  />
                 </p>
               )}
-              {monthly > 0 && (
+              {hasMonthly && (
                 <p className="text-sm text-foreground-2">
-                  {fill(texts.monthly, { p: money(monthly) })}
+                  <ByCurrency
+                    render={(currency) =>
+                      fill(texts.monthly, {
+                        p: money(currency, monthly[currency]),
+                      })
+                    }
+                  />
                 </p>
               )}
               {onRequest && (
@@ -486,7 +533,9 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
         inert={!barShown}
         className={`fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 border-t border-border-strong bg-surface-2 px-6 py-3 transition-transform duration-200 ease-out motion-reduce:transition-none lg:hidden ${barShown ? "" : "translate-y-full"}`}
       >
-        <p className="text-lg whitespace-nowrap tabular-nums">{from(once)}</p>
+        <p className="text-lg whitespace-nowrap tabular-nums">
+          <ByCurrency render={(currency) => from(currency, once[currency])} />
+        </p>
         <a href="#builder-summary" className={`${buttonPrimary} min-h-11`}>
           {texts.toSummary}
         </a>

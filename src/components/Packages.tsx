@@ -1,5 +1,6 @@
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { type Locale, numberFormat } from "@/i18n/locales";
+import type { Locale } from "@/i18n/locales";
+import type { Price } from "@/preferences/currency";
 import {
   actionPrimary,
   actionSecondary,
@@ -9,13 +10,14 @@ import {
   cardFeatured,
   cardTitle,
 } from "./card";
+import { PriceTag } from "./Money";
 import { container, sectionLead, sectionTitle } from "./section";
 
 const plans = [
-  { id: "site", price: 60_000 },
-  { id: "start", price: 75_000 },
-  { id: "business", price: 200_000 },
-] as const;
+  { id: "site", price: { rub: 30_000, kzt: 60_000, usd: 400 } },
+  { id: "start", price: { rub: 33_000, kzt: 75_000, usd: 450 } },
+  { id: "business", price: { rub: 85_000, kzt: 200_000, usd: 1_100 } },
+] as const satisfies readonly { id: string; price: Price }[];
 
 const featured = "business";
 
@@ -49,7 +51,6 @@ export function Packages({
   locale: Locale;
   dictionary: Dictionary["packages"];
 }) {
-  const formatPrice = numberFormat(locale).format;
   const { builder } = dictionary;
 
   return (
@@ -80,14 +81,11 @@ export function Packages({
                   {plan.name}
                 </h3>
                 <div className="grid gap-2">
-                  <p className="flex flex-wrap items-baseline gap-2 tabular-nums">
-                    <span className="text-[clamp(2.5rem,2.6vw+1.5rem,4rem)] leading-[0.95] font-light tracking-[-0.03em] whitespace-nowrap font-stretch-expanded">
-                      {formatPrice(price)}
-                    </span>
-                    <span className="text-[1.5625rem] text-foreground-2">
-                      ₸
-                    </span>
-                  </p>
+                  <PriceTag
+                    locale={locale}
+                    price={price}
+                    size="text-[clamp(2.5rem,2.6vw+1.5rem,4rem)]"
+                  />
                   <p className="text-muted">{plan.term}</p>
                 </div>
                 <Group label={dictionary.siteLabel} items={plan.site} />

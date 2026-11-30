@@ -1,6 +1,6 @@
 "use client";
 
-import { themeStorageKey } from "@/theme/theme";
+import { themeStorageKey } from "@/preferences/theme";
 
 const toggleTheme = () => {
   const root = document.documentElement;

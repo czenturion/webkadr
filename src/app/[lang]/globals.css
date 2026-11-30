@@ -107,6 +107,12 @@
   }
 }
 
+[data-currency="rub"] [data-price]:not([data-price="rub"]),
+[data-currency="kzt"] [data-price]:not([data-price="kzt"]),
+[data-currency="usd"] [data-price]:not([data-price="usd"]) {
+  display: none;
+}
+
 @layer components {
   .hero-veil::after {
     content: "";

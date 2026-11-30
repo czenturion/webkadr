@@ -7,6 +7,12 @@ const en = {
   header: {
     language: "Language",
     theme: "Switch theme",
+    currency: "Currency",
+    currencies: {
+      rub: "Ruble",
+      kzt: "Tenge",
+      usd: "Dollar",
+    },
   },
   hero: {
     title: "Websites, automation and content for your business",
@@ -83,7 +89,6 @@ const en = {
         "Websites",
         "Automation",
         "Photo editing and video",
-        "Filming in Astana",
         "Website support",
       ],
       cta: "Choose services",
@@ -130,16 +135,13 @@ const en = {
       edits: { name: "Changes", desc: "An edit or a new page on a live site" },
       photo: { name: "Photo editing", desc: "From your own shots" },
       video: { name: "Video editing", desc: "From your own footage" },
-      shootPhoto: { name: "Photo shoot", desc: "On site in Astana" },
-      shootVideo: { name: "Video shoot", desc: "On site in Astana" },
     },
-    from: "from {n} ₸",
+    from: "from {p}",
     units: {
       year: "per year",
       edit: "per change",
       photo: "per photo",
       clip: "per clip",
-      visit: "per visit",
       request: "price after the brief",
     },
     qty: "Quantity",
@@ -176,7 +178,7 @@ const en = {
   },
   contacts: {
     title: "Contacts",
-    lead: "We reply within 20 minutes on weekdays, 10:00 to 18:00 Astana time (UTC+5).",
+    lead: "We reply within 20 minutes on weekdays, 10:00 to 18:00 Moscow time (UTC+3).",
     dm: {
       name: "Message us",
       text: "Direct messages of our Telegram channel. The studio team replies.",
@@ -189,7 +191,7 @@ const en = {
     },
     channel: "Studio channel",
     builder: { name: "Builder", text: "Pick services yourself" },
-    place: { name: "City", value: "Astana, Kazakhstan" },
+    place: { name: "City", value: "Moscow" },
   },
 };
 

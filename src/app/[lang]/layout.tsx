@@ -4,7 +4,8 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { getDictionary } from "@/i18n/getDictionary";
 import { htmlLang, locales, parseLocale } from "@/i18n/locales";
-import { ThemeScript } from "@/theme/ThemeScript";
+import { localeCurrency } from "@/preferences/currency";
+import { PreferencesScript } from "@/preferences/PreferencesScript";
 import "./globals.css";
 
 const robotoFlex = Roboto_Flex({
@@ -39,10 +40,11 @@ export default async function RootLayout({
       lang={htmlLang[locale]}
       className={`${robotoFlex.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
+      data-currency={localeCurrency[locale]}
       suppressHydrationWarning
     >
       <head>
-        <ThemeScript />
+        <PreferencesScript />
       </head>
       <body className="flex min-h-full flex-col">
         <Header locale={locale} dictionary={header} />
