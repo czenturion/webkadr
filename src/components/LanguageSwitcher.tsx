@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { htmlLang, localeNames, locales, type Locale } from "@/i18n/locales";
+import { Check, Dropdown, dropdownItem } from "./Dropdown";
 
 export function LanguageSwitcher({
   current,
@@ -10,22 +13,34 @@ export function LanguageSwitcher({
 }) {
   return (
     <nav aria-label={label}>
-      <ul className="flex gap-1 text-sm">
-        {locales.map((locale) => (
-          <li key={locale}>
-            <Link
-              href={`/${locale}/`}
-              hrefLang={htmlLang[locale]}
-              lang={htmlLang[locale]}
-              title={localeNames[locale]}
-              aria-current={locale === current ? "page" : undefined}
-              className="rounded-md px-2 py-1.5 text-muted uppercase hover:text-foreground aria-[current=page]:bg-surface aria-[current=page]:text-foreground"
-            >
-              {locale}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Dropdown
+        label={label}
+        value={
+          <span className="inline-block w-5 text-center uppercase">
+            {current}
+          </span>
+        }
+      >
+        <ul>
+          {locales.map((locale) => (
+            <li key={locale}>
+              <Link
+                href={`/${locale}/`}
+                hrefLang={htmlLang[locale]}
+                lang={htmlLang[locale]}
+                aria-current={locale === current ? "page" : undefined}
+                className={dropdownItem}
+              >
+                {localeNames[locale]}
+                <span className="ml-auto text-xs text-muted uppercase">
+                  {locale}
+                </span>
+                <Check />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Dropdown>
     </nav>
   );
 }
