@@ -26,19 +26,19 @@ export const items: readonly Item[] = [
   {
     id: "multi",
     group: "web",
-    price: { rub: 70_000, kzt: 180_000, usd: 900 },
+    price: { rub: 70_000, kzt: 180_000, usd: 500 },
     choice: "site",
   },
   {
     id: "catalog",
     group: "web",
-    price: { rub: 80_000, kzt: 180_000, usd: 1_000 },
+    price: { rub: 80_000, kzt: 180_000, usd: 900 },
     choice: "site",
   },
   {
     id: "hosting",
     group: "web",
-    price: { rub: 3_000, kzt: 15_000, usd: 40 },
+    price: { rub: 3_000, kzt: 15_000, usd: 60 },
     unit: "year",
     yearly: true,
   },
@@ -46,20 +46,20 @@ export const items: readonly Item[] = [
   {
     id: "edits",
     group: "web",
-    price: { rub: 1_500, kzt: 5_000, usd: 20 },
+    price: { rub: 1_500, kzt: 5_000, usd: 25 },
     unit: "edit",
     quantity: 1,
   },
   {
     id: "automation",
     group: "automation",
-    price: { rub: 20_000, kzt: 50_000, usd: 300 },
+    price: { rub: 20_000, kzt: 50_000, usd: 200 },
   },
   {
     id: "assistant",
     group: "automation",
     price: { rub: 50_000, kzt: 90_000, usd: 600 },
-    monthly: { rub: 2_500, kzt: 5_000, usd: 30 },
+    monthly: { rub: 2_500, kzt: 5_000, usd: 50 },
   },
   { id: "custom", group: "automation", price: null, unit: "request" },
   {

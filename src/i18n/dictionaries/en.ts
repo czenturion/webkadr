@@ -193,6 +193,11 @@ const en = {
     builder: { name: "Builder", text: "Pick services yourself" },
     place: { name: "City", value: "Moscow" },
   },
+  notFound: {
+    title: "Page not found",
+    text: "The link is broken or the page has been moved. Start from the home page.",
+    action: "Go to home page",
+  },
 };
 
 export type Dictionary = typeof en;

@@ -192,6 +192,11 @@ const ru: Dictionary = {
     builder: { name: "Конструктор", text: "Выберите услуги сами" },
     place: { name: "Город", value: "Москва" },
   },
+  notFound: {
+    title: "Страница не найдена",
+    text: "Ссылка устарела или страница переехала. Начните с главной.",
+    action: "На главную",
+  },
 };
 
 export default ru;

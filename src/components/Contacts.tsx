@@ -17,7 +17,7 @@ const ways = [
 ] as const;
 
 const fact =
-  "grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-b border-border py-4 md:grid-cols-1 md:gap-1 md:border-b-0 md:py-6 md:pr-6";
+  "grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-b border-border py-4 md:grid-cols-1 md:gap-1 md:border-b-0 md:py-6";
 const factLabel = "pt-0.5 text-sm font-medium text-muted md:pt-0";
 const factLink =
   "underline decoration-border-strong decoration-1 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-accent motion-reduce:transition-none";
@@ -70,7 +70,7 @@ export function Contacts({
         </div>
 
         <dl className="mt-16 grid border-t border-border md:grid-cols-3 md:border-b">
-          <div className={fact}>
+          <div className={`${fact} md:pr-6`}>
             <dt className={factLabel}>{dictionary.channel}</dt>
             <dd>
               <a
@@ -83,7 +83,7 @@ export function Contacts({
               </a>
             </dd>
           </div>
-          <div className={fact}>
+          <div className={`${fact} md:px-3 md:text-center`}>
             <dt className={factLabel}>{dictionary.builder.name}</dt>
             <dd>
               <a href="#builder" className={factLink}>
@@ -91,7 +91,7 @@ export function Contacts({
               </a>
             </dd>
           </div>
-          <div className={fact}>
+          <div className={`${fact} md:pl-6 md:text-right`}>
             <dt className={factLabel}>{dictionary.place.name}</dt>
             <dd>{dictionary.place.value}</dd>
           </div>

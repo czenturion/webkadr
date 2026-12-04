@@ -12,6 +12,12 @@ export const htmlLang: Record<Locale, string> = {
   kz: "kk",
 };
 
+export const localePath = (locale: Locale) => `/${locale}/`;
+
+export const alternateLanguages = Object.fromEntries(
+  locales.map((locale) => [htmlLang[locale], localePath(locale)]),
+);
+
 const numberFormats: Record<Locale, Intl.NumberFormat> = {
   en: new Intl.NumberFormat("en-US"),
   ru: new Intl.NumberFormat("ru-RU"),
