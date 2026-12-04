@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import type { Locale } from "@/i18n/locales";
+import { localePath, type Locale } from "@/i18n/locales";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { container } from "./section";
@@ -19,7 +19,7 @@ export function Header({
         className={`${container} flex h-16 items-center justify-between gap-4`}
       >
         <Link
-          href={`/${locale}/`}
+          href={localePath(locale)}
           className="text-lg font-semibold tracking-tight"
         >
           WebKadr

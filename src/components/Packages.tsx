@@ -16,7 +16,7 @@ import { container, sectionLead, sectionTitle } from "./section";
 const plans = [
   { id: "site", price: { rub: 30_000, kzt: 60_000, usd: 400 } },
   { id: "start", price: { rub: 33_000, kzt: 75_000, usd: 450 } },
-  { id: "business", price: { rub: 85_000, kzt: 200_000, usd: 1_100 } },
+  { id: "business", price: { rub: 85_000, kzt: 200_000, usd: 1_000 } },
 ] as const satisfies readonly { id: string; price: Price }[];
 
 const featured = "business";

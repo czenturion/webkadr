@@ -1,3 +1,5 @@
+export const siteUrl = "https://webkadr.com";
+
 export const channelName = "webkadrcom";
 export const botName = "webkadr_zayavki_bot";
 

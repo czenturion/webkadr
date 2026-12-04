@@ -192,6 +192,11 @@ const kz: Dictionary = {
     builder: { name: "Конструктор", text: "Қызметтерді өзіңіз таңдаңыз" },
     place: { name: "Қала", value: "Мәскеу" },
   },
+  notFound: {
+    title: "Бет табылмады",
+    text: "Сілтеме ескірген немесе бет көшірілген. Басты беттен бастаңыз.",
+    action: "Басты бетке",
+  },
 };
 
 export default kz;

@@ -1,10 +1,24 @@
+import type { Metadata } from "next";
 import { Builder } from "@/components/builder/Builder";
 import { Contacts } from "@/components/Contacts";
 import { Hero } from "@/components/Hero";
 import { Packages } from "@/components/Packages";
 import { Services } from "@/components/Services";
 import { getDictionary } from "@/i18n/getDictionary";
-import { parseLocale } from "@/i18n/locales";
+import { alternateLanguages, localePath, parseLocale } from "@/i18n/locales";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+
+  return {
+    alternates: {
+      canonical: localePath(parseLocale(lang)),
+      languages: { ...alternateLanguages, "x-default": "/" },
+    },
+  };
+}
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;

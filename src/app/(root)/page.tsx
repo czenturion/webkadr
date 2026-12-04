@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { defaultLocale, localeNames, locales } from "@/i18n/locales";
+import {
+  defaultLocale,
+  localeNames,
+  localePath,
+  locales,
+} from "@/i18n/locales";
 
 export const metadata: Metadata = {
   title: "WebKadr",
@@ -16,7 +21,7 @@ export default function RootPage() {
         <ul>
           {locales.map((locale) => (
             <li key={locale}>
-              <Link href={`/${locale}/`}>{localeNames[locale]}</Link>
+              <Link href={localePath(locale)}>{localeNames[locale]}</Link>
             </li>
           ))}
         </ul>

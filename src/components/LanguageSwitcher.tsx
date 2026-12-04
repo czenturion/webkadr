@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { htmlLang, localeNames, locales, type Locale } from "@/i18n/locales";
+import {
+  htmlLang,
+  localeNames,
+  localePath,
+  locales,
+  type Locale,
+} from "@/i18n/locales";
 import { Check, Dropdown, dropdownItem } from "./Dropdown";
 
 export function LanguageSwitcher({
@@ -25,7 +31,7 @@ export function LanguageSwitcher({
           {locales.map((locale) => (
             <li key={locale}>
               <Link
-                href={`/${locale}/`}
+                href={localePath(locale)}
                 hrefLang={htmlLang[locale]}
                 lang={htmlLang[locale]}
                 aria-current={locale === current ? "page" : undefined}
