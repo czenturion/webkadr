@@ -32,13 +32,24 @@ export const formatMoney = (
 };
 
 const currencyStorageKey = "currency";
+const currencyParam = "currency";
 
 const isCurrency = (value: unknown): value is Currency =>
   currencies.some((currency) => currency === value);
 
-export const currencyInitScript = `(function(){try{var c=localStorage.getItem("${currencyStorageKey}");if(${JSON.stringify(currencies)}.indexOf(c)>-1)document.documentElement.dataset.currency=c}catch(e){}})()`;
+export const currencyInitScript = `(function(){try{var l=${JSON.stringify(currencies)},p=new URLSearchParams(location.search).get("${currencyParam}"),c=l.indexOf(p)>-1?p:localStorage.getItem("${currencyStorageKey}");if(l.indexOf(c)>-1)document.documentElement.dataset.currency=c;if(c===p)localStorage.setItem("${currencyStorageKey}",p)}catch(e){}})()`;
 
 export const applyCurrency = () => {
+  const url = new URL(location.href);
+  const fromUrl = url.searchParams.get(currencyParam);
+
+  if (isCurrency(fromUrl)) {
+    chooseCurrency(fromUrl);
+    url.searchParams.delete(currencyParam);
+    history.replaceState(history.state, "", url);
+    return;
+  }
+
   try {
     const stored = localStorage.getItem(currencyStorageKey);
     if (isCurrency(stored)) document.documentElement.dataset.currency = stored;

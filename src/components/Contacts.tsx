@@ -1,5 +1,13 @@
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { botLink, botName, channelLink, channelName, chatLink } from "@/links";
+import type { Locale } from "@/i18n/locales";
+import {
+  botName,
+  botStartLink,
+  channelLink,
+  channelName,
+  chatLink,
+} from "@/links";
+import { currencies } from "@/preferences/currency";
 import {
   actionPrimary,
   actionSecondary,
@@ -12,8 +20,8 @@ import {
 import { container, sectionLead, sectionTitle } from "./section";
 
 const ways = [
-  { id: "dm", href: chatLink, handle: channelName, featured: true },
-  { id: "bot", href: botLink, handle: botName, featured: false },
+  { id: "dm", handle: channelName, featured: true },
+  { id: "bot", handle: botName, featured: false },
 ] as const;
 
 const fact =
@@ -23,8 +31,10 @@ const factLink =
   "underline decoration-border-strong decoration-1 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-accent motion-reduce:transition-none";
 
 export function Contacts({
+  locale,
   dictionary,
 }: {
+  locale: Locale;
   dictionary: Dictionary["contacts"];
 }) {
   return (
@@ -40,9 +50,17 @@ export function Contacts({
         <p className={sectionLead}>{dictionary.lead}</p>
 
         <div className="mt-16 grid gap-8 md:grid-cols-2">
-          {ways.map(({ id, href, handle, featured }) => {
+          {ways.map(({ id, handle, featured }) => {
             const way = dictionary[id];
             const nameId = `contacts-${id}`;
+            const links =
+              id === "bot"
+                ? currencies.map((currency) => ({
+                    key: currency,
+                    price: currency,
+                    href: botStartLink(locale, currency),
+                  }))
+                : [{ key: id, price: undefined, href: chatLink }];
 
             return (
               <article
@@ -55,15 +73,19 @@ export function Contacts({
                 </h3>
                 <p className="max-w-[38ch] text-foreground-2">{way.text}</p>
                 <p className="text-lead wrap-anywhere text-muted">@{handle}</p>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-describedby={nameId}
-                  className={`${featured ? actionPrimary : actionSecondary} row-start-4`}
-                >
-                  <span className={actionText}>{way.action}</span>
-                </a>
+                {links.map(({ key, price, href }) => (
+                  <a
+                    key={key}
+                    data-price={price}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-describedby={nameId}
+                    className={`${featured ? actionPrimary : actionSecondary} row-start-4`}
+                  >
+                    <span className={actionText}>{way.action}</span>
+                  </a>
+                ))}
               </article>
             );
           })}
