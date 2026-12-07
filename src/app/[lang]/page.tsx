@@ -32,7 +32,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <Services dictionary={services} />
       <Packages locale={locale} dictionary={packages} />
       <Builder locale={locale} texts={builder} />
-      <Contacts dictionary={contacts} />
+      <Contacts locale={locale} dictionary={contacts} />
     </main>
   );
 }

@@ -23,7 +23,7 @@ import {
   maxQuantity,
 } from "./catalog";
 import { type Channel, channelIds, channels, formatContact } from "./contact";
-import { botLink } from "@/links";
+import { botStartLink } from "@/links";
 import { copyAndOpenChat, hasEndpoint, postRequest } from "./send";
 
 type Texts = Dictionary["builder"];
@@ -278,16 +278,19 @@ export function Builder({ locale, texts }: { locale: Locale; texts: Texts }) {
                               {desc}
                             </span>
                           </label>
-                          {item.id === "assistant" && (
-                            <a
-                              href={botLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="relative z-10 col-span-2 col-start-2 row-start-3 justify-self-start text-sm text-accent underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out hover:text-foreground motion-reduce:transition-none sm:col-span-1 sm:col-start-2 sm:row-start-2"
-                            >
-                              {texts.tryBot}
-                            </a>
-                          )}
+                          {item.id === "assistant" &&
+                            currencies.map((currency) => (
+                              <a
+                                key={currency}
+                                data-price={currency}
+                                href={botStartLink(locale, currency)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="relative z-10 col-span-2 col-start-2 row-start-3 justify-self-start text-sm text-accent underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out hover:text-foreground motion-reduce:transition-none sm:col-span-1 sm:col-start-2 sm:row-start-2"
+                              >
+                                {texts.tryBot}
+                              </a>
+                            ))}
                           {item.quantity && (
                             <div
                               role="group"
